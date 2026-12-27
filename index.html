@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>HOLL STUDIO</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#0b0b0e;--card:#16161b;--text:#f2f2f5;--muted:#8d8d98;--accent:#e4360d}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;padding:16px 14px 90px}
+h1{font-size:22px;margin:6px 0 14px}
+.banner{border-radius:20px;padding:24px 18px;min-height:150px;background:linear-gradient(135deg,#2a0d06,#0b0b0e 70%);display:flex;flex-direction:column;justify-content:flex-end}
+.banner b{font-size:24px}.banner span{color:var(--muted);margin-top:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.card{background:var(--card);border-radius:18px;padding:16px}
+.card h3{font-size:15px}.card p{color:var(--muted);font-size:12px;margin:4px 0 12px}
+.price{font-size:22px;font-weight:700}
+button.buy{margin-top:10px;width:100%;border:0;border-radius:12px;padding:10px;background:var(--accent);color:#fff;font-weight:600}
+nav{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;background:#1b1b21;padding:8px;border-radius:30px}
+nav button{border:0;background:none;color:var(--muted);font-size:20px;width:52px;height:46px;border-radius:24px}
+nav button.on{background:#2a2a32;color:#fff}
+.tab{display:none}.tab.on{display:block}
+</style></head><body>
+<div id="home" class="tab on">
+  <h1 id="hello">HOLL STUDIO</h1>
+  <div class="banner"><b>Свой сервер</b><span>Лаунчер и мод под ключ</span></div>
+  <div class="grid" id="products"></div>
+</div>
+<div id="catalog" class="tab"><h1>Каталог</h1><p style="color:var(--muted)">Здесь будут все товары.</p></div>
+<div id="chat" class="tab"><h1>Поддержка</h1><p style="color:var(--muted)">Напиши нам в боте.</p></div>
+<div id="info" class="tab"><h1>Информация</h1><p style="color:var(--muted)">О проекте, условия, контакты.</p></div>
+<div id="profile" class="tab"><h1>Профиль</h1><div class="card" id="me"></div></div>
+<nav id="nav">
+  <button data-t="home" class="on">🏠</button><button data-t="catalog">🗂</button>
+  <button data-t="chat">💬</button><button data-t="info">ℹ️</button><button data-t="profile">👤</button>
+</nav>
+<script>
+const tg=window.Telegram.WebApp; tg.ready(); tg.expand();
+tg.setHeaderColor('#0b0b0e'); tg.setBackgroundColor('#0b0b0e');
+const u=(tg.initDataUnsafe&&tg.initDataUnsafe.user)||{first_name:'гость',id:0};
+document.getElementById('hello').textContent='Привет, '+u.first_name;
+document.getElementById('me').innerHTML='<b>'+u.first_name+'</b><p>ID: '+u.id+'</p>';
+const products=[{n:'HOLL ULTRA',d:'лаунчер + мод',p:999},{n:'HOLL PRO',d:'лаунчер + мод',p:399}];
+document.getElementById('products').innerHTML=products.map(x=>
+ `<div class="card"><h3>${x.n}</h3><p>${x.d}</p><div class="price">${x.p} ₽</div>
+  <button class="buy" onclick='buy(${JSON.stringify(x.n)})'>Купить</button></div>`).join('');
+function buy(name){ tg.sendData(JSON.stringify({buy:name})); } // бот получит заказ
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('.tab,#nav button').forEach(e=>e.classList.remove('on'));
+ document.getElementById(b.dataset.t).classList.add('on'); b.classList.add('on'); tg.HapticFeedback&&tg.HapticFeedback.impactOccurred('light');});
+</script></body></html>
